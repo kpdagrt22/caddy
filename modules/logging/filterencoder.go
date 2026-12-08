@@ -184,6 +184,10 @@ func (fe *FilterEncoder) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
 
 		// Special handling for regexp filters to support multiple instances
 		if regexpFilter, isRegexp := filter.(*RegexpFilter); isRegexp {
+			// Check if we're trying to add a regexp filter to a field that already has a non-regexp filter
+			if _, exists := fe.FieldsRaw[field]; exists {
+				return d.Errf("cannot mix regexp filters with other filter types for field %s", field)
+			}
 			regexpFilters[field] = append(regexpFilters[field], regexpFilter)
 			return nil // Don't set FieldsRaw yet, we'll merge them later
 		}
